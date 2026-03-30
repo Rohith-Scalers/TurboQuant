@@ -1,0 +1,17 @@
+benchmark:
+  batch_sizes: [1, 2, 4, 8]
+  seq_lengths: [256, 512, 1024, 2048, 4096]
+  head_dim: 128
+  num_heads: 32
+  warmup_iters: 5
+  bench_iters: 30
+
+quantization:
+  polar_bits: 3
+  qjl_projection_dim: 256
+  rotation_seed: 42
+  qjl_seed: 137
+
+dashboard:
+  results_path: logs/results.json
+  refresh_interval_sec: 5

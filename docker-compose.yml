@@ -1,0 +1,35 @@
+services:
+  bench:
+    build: .
+    env_file: .env
+    command: ["python3", "-m", "src.bench.benchmark"]
+    volumes:
+      - ./logs:/app/logs
+      - ./configs:/app/configs
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["2"]
+              capabilities: [gpu]
+
+  dashboard:
+    build: .
+    env_file: .env
+    command: ["python3", "-m", "http.server", "8501", "--directory", "/app/src/ui"]
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./logs:/app/logs
+      - ./configs:/app/configs
+      - ./src/ui:/app/src/ui
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/dashboard.html')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      bench:
+        condition: service_completed_successfully
